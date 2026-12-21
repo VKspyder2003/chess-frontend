@@ -1,0 +1,30 @@
+[build]
+  command = "npm run build"
+  publish = "build"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[dev]
+  command = "npm start"
+  targetPort = 3000
+  port = 8888
+  autoLaunch = false
+
+# Static CDN headers only.
+# Netlify does NOT apply [[headers]] or _headers to Function responses.
+# Function responses set their own security and Cache-Control headers in netlify/functions/lib/http.mjs.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# SPA fallback for React client-side routing.
+# Netlify Functions v2 config.path routes (/api/move, /api/models, /api/health) take precedence automatically.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
