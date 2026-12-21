@@ -59,13 +59,13 @@ test('Function route and rate-limit configs are properly declared', () => {
     assert.equal(moveConfig.path, '/api/move');
     assert.equal(moveConfig.rateLimit.action, 'rate_limit');
     assert.equal(moveConfig.rateLimit.windowSize, 60);
-    assert.equal(moveConfig.rateLimit.windowLimit, 30);
+    assert.equal(moveConfig.rateLimit.windowLimit, 10);
     assert.deepEqual(moveConfig.rateLimit.aggregateBy, ['ip']);
     assert.equal(modelsConfig.path, '/api/models');
     assert.equal(healthConfig.path, '/api/health');
 });
 
-test('GET /api/health returns lightweight runtime status with zero secret leaks', async () => {
+test('GET /api/health returns lightweight runtime status without disclosing provider config or secrets', async () => {
     const handler = createHealthHandler({
         getEnv: (k) => (k === 'GROQ_API_KEY' ? SECRET_KEY : undefined),
         logger: silentLogger,
@@ -78,12 +78,12 @@ test('GET /api/health returns lightweight runtime status with zero secret leaks'
 
     const text = await res.text();
     assert.ok(!text.includes(SECRET_KEY));
+    assert.ok(!text.includes('providersConfigured'));
     const body = JSON.parse(text);
     assert.deepEqual(body, {
         status: 'ok',
         service: 'ai-chess-arena-api',
         timestamp: '2026-12-21T12:00:00.000Z',
-        providersConfigured: { openai: false, groq: true, openrouter: false },
         publicModelCount: 0,
     });
 
@@ -94,7 +94,7 @@ test('GET /api/health returns lightweight runtime status with zero secret leaks'
     assertSecurityHeaders(badRes);
 });
 
-test('GET /api/models honestly returns empty list when no models are verified, distinguishing credentials from availability', async () => {
+test('GET /api/models honestly returns empty list when no models are verified without disclosing provider credentials', async () => {
     const handler = createModelsHandler({
         getEnv: (k) => (k === 'GROQ_API_KEY' ? SECRET_KEY : undefined),
         logger: silentLogger,
@@ -106,11 +106,9 @@ test('GET /api/models honestly returns empty list when no models are verified, d
 
     const text = await res.text();
     assert.ok(!text.includes(SECRET_KEY));
+    assert.ok(!text.includes('credentialsConfigured'));
     const body = JSON.parse(text);
-    assert.deepEqual(body.models, []);
-    assert.equal(body.providers.groq.credentialsConfigured, true);
-    assert.equal(body.providers.openrouter.credentialsConfigured, false);
-    assert.equal(body.providers.openai.credentialsConfigured, false);
+    assert.deepEqual(body, { models: [] });
 
     // Verified model appears cleanly with resolved metadata
     const verifiedHandler = createModelsHandler({

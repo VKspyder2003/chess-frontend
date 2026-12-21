@@ -29,15 +29,9 @@ export function createModelsHandler({
                 allowCandidates: runtimeConfig.allowCandidates,
                 allowUnverified: runtimeConfig.allowUnverified,
             });
-            const providerStatus = runtimeConfig.getProviderStatus();
 
             return jsonResponse({
                 models,
-                providers: {
-                    groq: { credentialsConfigured: providerStatus.groq },
-                    openrouter: { credentialsConfigured: providerStatus.openrouter },
-                    openai: { credentialsConfigured: providerStatus.openai },
-                },
             });
         } catch (error) {
             return handleFunctionError(error, logger, { endpoint: '/api/models' });
