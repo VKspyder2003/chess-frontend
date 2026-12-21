@@ -15,13 +15,15 @@ import {
 
 /**
  * Native Netlify Functions v2 rate-limit configuration.
+ * Conservative initial limit: 10 requests per IP per 60 seconds.
  * Note: Netlify Free plan supports config.rateLimit, but edge enforcement is asynchronous
- * (may take up to ~10s to begin blocking bursts). Always pair with provider-side spend limits.
+ * (may take up to ~10 seconds to begin blocking bursts). Do NOT rely on this alone for
+ * cost control — always pair with provider-side spend limits and client retry backoff.
  */
 export const config = {
     path: '/api/move',
     rateLimit: {
-        windowLimit: 30,
+        windowLimit: 10,
         windowSize: 60,
         aggregateBy: ['ip'],
         action: 'rate_limit',

@@ -35,7 +35,6 @@ export function createHealthHandler({
                 status: 'ok',
                 service: 'ai-chess-arena-api',
                 timestamp: now().toISOString(),
-                providersConfigured: runtimeConfig.getProviderStatus(),
                 publicModelCount: publicModels.length,
             });
         } catch (error) {
